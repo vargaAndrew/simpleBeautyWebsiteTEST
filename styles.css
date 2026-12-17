@@ -7,8 +7,14 @@
     letter-spacing: 0.02em;
 }
 
+html {
+    background-color: #FAF7F2;
+    overscroll-behavior-x: none;
+}
+
 html, body {
-    overflow-x: hidden;
+    overflow-x: hidden; /* régebbi böngészők tartaléka */
+    overflow-x: clip;
     scroll-behavior: auto;
 }
 
