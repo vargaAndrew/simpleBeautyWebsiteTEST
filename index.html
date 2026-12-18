@@ -279,6 +279,15 @@ Sokat dolgoztam az álmaimért, kitartottam és most itt vagyok, létrehoztam a 
             </div>
         </div>
     </div>
-    <script src="app.js?v=0.1.25"></script>
+    <script>
+    window.addEventListener('error', function(event) {
+        alert(
+            'JavaScript hiba: ' + event.message +
+            '\nFájl: ' + event.filename +
+            '\nSor: ' + event.lineno
+        );
+    });
+    </script>
+    <script src="app.js?v=0.1.26"></script>
 </body>
 </html>

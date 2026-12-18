@@ -1,3 +1,4 @@
+alert('app.js elindult');
 const menu = document.querySelector('#mobile-menu'); //so its target the mobile-menu id element (#menas id)
 const menuLinks = document.querySelector('.navbar__menu');
 
