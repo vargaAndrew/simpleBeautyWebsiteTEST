@@ -61,13 +61,17 @@ if (reviewCarousel) {
     const status = reviewCarousel.querySelector('.reviews__status');
     const previousButton = reviewCarousel.querySelector('.reviews__previous');
     const nextButton = reviewCarousel.querySelector('.reviews__next');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const prefersReducedMotion = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let currentIndex = 0;
     let autoplayTimer = null;
     let reviewResizeFrame = null;
+    let touchStartX = null;
+    let touchStartY = null;
     const autoplayInterval = 6000;
     const manualChangeDelay = 10000;
+    const swipeThreshold = 40;
 
     function updateReviewSlidesHeight() {
         if (!reviewSlides) return;
@@ -110,7 +114,7 @@ if (reviewCarousel) {
 
     function scheduleAutoplay(delay = autoplayInterval) {
         window.clearTimeout(autoplayTimer);
-        if (prefersReducedMotion.matches) {
+        if (prefersReducedMotion) {
             autoplayTimer = null;
             return;
         }
@@ -121,22 +125,54 @@ if (reviewCarousel) {
         }, delay);
     }
 
-    previousButton.addEventListener('click', () => {
-        showReview(currentIndex - 1);
+    function changeReviewBy(direction) {
+        showReview(currentIndex + direction);
         scheduleAutoplay(manualChangeDelay);
-    });
+    }
 
-    nextButton.addEventListener('click', () => {
-        showReview(currentIndex + 1);
+    function bindReviewControl(button, direction) {
+        if (!button) return;
+
+        button.addEventListener('click', () => {
+            changeReviewBy(direction);
+        });
+    }
+
+    bindReviewControl(previousButton, -1);
+    bindReviewControl(nextButton, 1);
+
+    reviewCarousel.addEventListener('touchstart', event => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+    }, { passive: true });
+
+    reviewCarousel.addEventListener('touchend', event => {
+        if (touchStartX === null || touchStartY === null) return;
+
+        const touch = event.changedTouches[0];
+        const horizontalDistance = touch.clientX - touchStartX;
+        const verticalDistance = touch.clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+
+        if (Math.abs(horizontalDistance) < swipeThreshold
+            || Math.abs(horizontalDistance) <= Math.abs(verticalDistance)) return;
+
+        showReview(currentIndex + (horizontalDistance < 0 ? 1 : -1));
         scheduleAutoplay(manualChangeDelay);
-    });
+    }, { passive: true });
 
     window.addEventListener('resize', () => {
         window.cancelAnimationFrame(reviewResizeFrame);
         reviewResizeFrame = window.requestAnimationFrame(updateReviewSlidesHeight);
     });
-    document.fonts.ready.then(updateReviewSlidesHeight);
     updateReviewSlidesHeight();
     showReview(0);
     scheduleAutoplay();
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateReviewSlidesHeight);
+    }
+
 }
